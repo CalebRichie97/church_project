@@ -1,0 +1,155 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ member.full_name }} | Member Profile</title>
+    <link rel="stylesheet" href="{% static 'CSS/style.css' %}">
+</head>
+
+<body>
+
+<section class="profile-hero">
+    <div class="container">
+        <p class="profile-eyebrow">✦ ASSEMBLY OF CHRIST JESUS ✦</p>
+        <h1>Member <span>Profile</span></h1>
+        <p>Church member information and details</p>
+
+        <div class="profile-hero-actions">
+            <a href="{% url 'members' %}" class="profile-btn profile-btn-light">
+                ← Back to Members
+            </a>
+            <a href="{% url 'edit_member' member.id %}" class="profile-btn profile-btn-gold">
+                ✎ Edit Profile
+            </a>
+        </div>
+    </div>
+</section>
+
+<main class="profile-main">
+    <div class="container">
+
+        <div class="profile-card">
+
+            <div class="profile-card-header">
+                <div class="profile-avatar">
+                    {{ member.full_name|slice:":1"|upper }}
+                </div>
+
+                <div class="profile-identity">
+                    <p class="profile-label">CHURCH MEMBER</p>
+                    <h2>{{ member.full_name }}</h2>
+                    <p>{{ member.ministry }} Ministry</p>
+                </div>
+
+                <span class="profile-status {{ member.status|lower }}">
+                    {{ member.status }}
+                </span>
+            </div>
+
+            <div class="profile-divider"></div>
+
+            <div class="profile-section-heading">
+                <span>01</span>
+                <div>
+                    <h3>Personal Information</h3>
+                    <p>Member contact and personal details</p>
+                </div>
+            </div>
+
+            <div class="profile-info-grid">
+
+                <div class="profile-info-item">
+                    <span class="profile-info-icon">♙</span>
+                    <div>
+                        <small>Full Name</small>
+                        <strong>{{ member.full_name }}</strong>
+                    </div>
+                </div>
+
+                <div class="profile-info-item">
+                    <span class="profile-info-icon">☎</span>
+                    <div>
+                        <small>Phone Number</small>
+                        <strong>{{ member.phone }}</strong>
+                    </div>
+                </div>
+
+                <div class="profile-info-item">
+                    <span class="profile-info-icon">✉</span>
+                    <div>
+                        <small>Email Address</small>
+                        <strong>{{ member.email }}</strong>
+                    </div>
+                </div>
+
+                <div class="profile-info-item">
+                    <span class="profile-info-icon">✝</span>
+                    <div>
+                        <small>Ministry</small>
+                        <strong>{{ member.get_ministry_display }}</strong>
+                    </div>
+                </div>
+
+                <div class="profile-info-item">
+                    <span class="profile-info-icon">▦</span>
+                    <div>
+                        <small>Joined Date</small>
+                        <strong>{{ member.joined_date|date:"d F Y" }}</strong>
+                    </div>
+                </div>
+
+                <div class="profile-info-item">
+                    <span class="profile-info-icon">◉</span>
+                    <div>
+                        <small>Membership Status</small>
+                        <strong>{{ member.status }}</strong>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="profile-divider"></div>
+
+            <div class="profile-section-heading">
+                <span>02</span>
+                <div>
+                    <h3>Additional Notes</h3>
+                    <p>Other information about this member</p>
+                </div>
+            </div>
+
+            <div class="profile-notes">
+                {% if member.notes %}
+                    <p>{{ member.notes|linebreaksbr }}</p>
+                {% else %}
+                    <p class="profile-no-notes">
+                        No additional notes have been added.
+                    </p>
+                {% endif %}
+            </div>
+
+            <div class="profile-bottom-actions">
+                <a href="{% url 'members' %}" class="profile-btn profile-btn-outline">
+                    ← Return to Directory
+                </a>
+
+                <a href="{% url 'edit_member' member.id %}"
+                   class="profile-btn profile-btn-gold">
+                    Update Member Details →
+                </a>
+            </div>
+
+        </div>
+
+        <footer class="profile-footer">
+            ✝ Assembly of Christ Jesus
+        </footer>
+
+    </div>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,269 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Members Management | Assembly of Christ Jesus</title>
+    <link rel="stylesheet" href="{% static 'CSS/style.css' %}">
+</head>
+<body>
+
+    <!-- Hero -->
+    <section class="members-hero">
+        <div class="container">
+            <p class="eyebrow">✦ ASSEMBLY OF CHRIST JESUS ✦</p>
+            <h1>Members <span>Management</span></h1>
+            <p>Manage church members, update their information and keep our church community connected.</p>
+            <div class="member-hero-actions">
+                <a href="{% url 'home' %}" class="member-action-btn member-action-light">← Back to Home</a>
+                <a href="{% url 'export_members' %}" class="member-action-btn member-action-gold">↓ Download Excel</a>
+            </div>
+        </div>
+    </section>
+
+    <main class="members-section section-pad">
+        <div class="container">
+
+            <!-- Django messages -->
+            {% if messages %}
+                <div class="member-messages">
+                    {% for message in messages %}
+                        <div class="member-message {{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <!-- Page heading -->
+            <div class="members-heading">
+                <div>
+                    <p class="eyebrow eyebrow-dark">CHURCH DIRECTORY</p>
+                    <h2>Member <em>Overview</em></h2>
+                    <p class="member-subtitle">A central place to manage your church members.</p>
+                </div>
+                <div class="member-toolbar">
+                    <a href="{% url 'export_members' %}" class="member-action-btn member-action-gold">
+                        ↓ Export Members
+                    </a>
+                </div>
+            </div>
+
+            <!-- Statistics -->
+            <section class="member-stats-grid">
+                <article class="member-stat-card">
+                    <div class="member-stat-icon">♙</div>
+                    <span>Total Members</span>
+                    <strong>{{ total_members }}</strong>
+                    <small>Registered church members</small>
+                </article>
+
+                <article class="member-stat-card stat-active">
+                    <div class="member-stat-icon">✓</div>
+                    <span>Active Members</span>
+                    <strong>{{ active_members }}</strong>
+                    <small>Currently active</small>
+                </article>
+
+                <article class="member-stat-card stat-pending">
+                    <div class="member-stat-icon">◷</div>
+                    <span>Pending Members</span>
+                    <strong>{{ pending_members }}</strong>
+                    <small>Awaiting confirmation</small>
+                </article>
+
+                <article class="member-stat-card stat-inactive">
+                    <div class="member-stat-icon">○</div>
+                    <span>Inactive Members</span>
+                    <strong>{{ inactive_members }}</strong>
+                    <small>Currently inactive</small>
+                </article>
+            </section>
+
+            <!-- Add member form -->
+            <details class="member-add-panel" id="addMemberPanel">
+                <summary>
+                    <span>
+                        <strong>＋ Add a New Member</strong>
+                        <small>Register a member in the church directory</small>
+                    </span>
+                    <span class="member-summary-arrow">⌄</span>
+                </summary>
+
+                <div class="member-form-card">
+                    <h3>Member Information</h3>
+                    <p class="member-form-intro">Enter the member's details below.</p>
+
+                    <form method="POST" action="{% url 'members' %}" class="member-django-form">
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                            <div class="member-form-errors">{{ form.non_field_errors }}</div>
+                        {% endif %}
+
+                        <div class="member-form-grid">
+                            <div class="member-field">
+                                <label for="{{ form.full_name.id_for_label }}">Full Name</label>
+                                {{ form.full_name }}
+                                {{ form.full_name.errors }}
+                            </div>
+
+                            <div class="member-field">
+                                <label for="{{ form.phone.id_for_label }}">Phone Number</label>
+                                {{ form.phone }}
+                                {{ form.phone.errors }}
+                            </div>
+
+                            <div class="member-field">
+                                <label for="{{ form.email.id_for_label }}">Email Address</label>
+                                {{ form.email }}
+                                {{ form.email.errors }}
+                            </div>
+
+                            <div class="member-field">
+                                <label for="{{ form.ministry.id_for_label }}">Ministry</label>
+                                {{ form.ministry }}
+                                {{ form.ministry.errors }}
+                            </div>
+
+                            <div class="member-field">
+                                <label for="{{ form.joined_date.id_for_label }}">Joined Date</label>
+                                {{ form.joined_date }}
+                                {{ form.joined_date.errors }}
+                            </div>
+
+                            <div class="member-field">
+                                <label for="{{ form.status.id_for_label }}">Membership Status</label>
+                                {{ form.status }}
+                                {{ form.status.errors }}
+                            </div>
+
+                            <div class="member-field member-field-full">
+                                <label for="{{ form.notes.id_for_label }}">Additional Notes</label>
+                                {{ form.notes }}
+                                {{ form.notes.errors }}
+                            </div>
+                        </div>
+
+                        <div class="member-form-actions">
+                            <button type="submit" class="member-action-btn member-action-gold">
+                                Save Member
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </details>
+
+            <!-- Member directory -->
+            <section class="member-directory">
+                <div class="member-directory-heading">
+                    <div>
+                        <p class="eyebrow eyebrow-dark">OUR COMMUNITY</p>
+                        <h3>Church Member Directory</h3>
+                        <p>Search and manage registered members.</p>
+                    </div>
+                    <span class="member-result-count">
+                        {{ members|length }} result{{ members|length|pluralize }}
+                    </span>
+                </div>
+
+                <!-- Search and filters -->
+                <form method="GET" action="{% url 'members' %}" class="member-search-filters">
+                    <div class="member-search">
+                        <span>⌕</span>
+                        <input
+                            type="search"
+                            name="search"
+                            placeholder="Search by name, phone or email..."
+                            value="{{ search_query }}"
+                            aria-label="Search members">
+                    </div>
+
+                    <select name="ministry" class="member-filter-select" aria-label="Filter by ministry">
+                        <option value="">All Ministries</option>
+                        {% for value, label in ministries %}
+                            <option value="{{ value }}" {% if selected_ministry == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <select name="status" class="member-filter-select" aria-label="Filter by status">
+                        <option value="">All Statuses</option>
+                        <option value="Active" {% if selected_status == 'Active' %}selected{% endif %}>Active</option>
+                        <option value="Pending" {% if selected_status == 'Pending' %}selected{% endif %}>Pending</option>
+                        <option value="Inactive" {% if selected_status == 'Inactive' %}selected{% endif %}>Inactive</option>
+                    </select>
+
+                    <button type="submit" class="member-action-btn member-action-navy">Search</button>
+                    <a href="{% url 'members' %}" class="member-clear-link">Clear filters</a>
+                </form>
+
+                <!-- Member cards -->
+                <div class="member-cards-grid">
+                    {% for member in members %}
+                        <article class="member-card">
+                            <div class="member-card-top">
+                                <div class="member-avatar">
+                                    {{ member.full_name|slice:":1"|upper }}
+                                </div>
+                                <div class="member-card-name">
+                                    <h4>
+                                        <a href="{% url 'member_detail' member.id %}" class="member-profile-link">
+                                            {{ member.full_name }}
+                                        </a>
+                                    </h4>
+                                    <small>{{ member.ministry }} Ministry</small>
+                                </div>
+                            </div>
+
+                            <div class="member-card-status-row">
+                                <span class="member-status {{ member.status|lower }}">
+                                    {{ member.status }}
+                                </span>
+                                <small>Joined {{ member.joined_date|date:"d M Y" }}</small>
+                            </div>
+
+                            <div class="member-card-details">
+                                <p><span>☎</span> {{ member.phone }}</p>
+                                <p><span>✉</span> {{ member.email }}</p>
+                            </div>
+
+                            <div class="member-card-actions">
+                                <a href="{% url 'edit_member' member.id %}" class="member-card-edit">
+                                    Edit Details
+                                </a>
+
+                                <form method="POST"
+                                      action="{% url 'delete_member' member.id %}"
+                                      onsubmit="return confirm('Are you sure you want to delete this member?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="member-card-delete">Delete</button>
+                                </form>
+                            </div>
+                        </article>
+                    {% empty %}
+                        <div class="member-empty-state">
+                            <div>♙</div>
+                            <h4>No Members Found</h4>
+                            <p>There are no members matching your search or filters.</p>
+                            <a href="{% url 'members' %}" class="member-action-btn member-action-gold">
+                                View All Members
+                            </a>
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <div class="member-page-footer">
+                <span>✝ Assembly of Christ Jesus</span>
+                <a href="{% url 'home' %}">Return to Homepage ↑</a>
+            </div>
+
+        </div>
+    </main>
+
+</body>
+</html>

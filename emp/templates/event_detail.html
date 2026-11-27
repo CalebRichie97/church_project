@@ -1,0 +1,279 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ event.title }} | Assembly of Christ Jesus</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'CSS/style.css' %}">
+
+    <style>
+        .event-detail-page {
+            background: #f8f9fc;
+            min-height: 100vh;
+            padding-bottom: 60px;
+        }
+
+        .event-detail-hero {
+            background: linear-gradient(135deg, #101d3a, #253d68);
+            color: white;
+            padding: 65px 0;
+        }
+
+        .event-detail-hero h1 {
+            font-weight: 800;
+            margin-top: 15px;
+        }
+
+        .event-category {
+            display: inline-block;
+            background: #d6ad60;
+            color: #17213a;
+            padding: 7px 16px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 13px;
+            text-transform: uppercase;
+        }
+
+        .event-detail-card {
+            background: white;
+            border-radius: 18px;
+            padding: 30px;
+            box-shadow: 0 8px 30px rgba(0,0,0,.07);
+            margin-top: -35px;
+            position: relative;
+        }
+
+        .event-banner {
+            width: 100%;
+            max-height: 430px;
+            object-fit: cover;
+            border-radius: 14px;
+            margin-bottom: 25px;
+        }
+
+        .event-info {
+            background: #f8f9fc;
+            border-radius: 12px;
+            padding: 18px;
+            height: 100%;
+        }
+
+        .event-info h6 {
+            color: #b58a3b;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .event-info p {
+            margin-bottom: 0;
+            color: #27334b;
+            font-weight: 600;
+        }
+
+        .event-description {
+            color: #596273;
+            line-height: 1.9;
+            white-space: pre-line;
+        }
+
+        .event-register-btn {
+            background: #c49a4a;
+            color: #fff;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .event-register-btn:hover {
+            background: #a77c31;
+            color: white;
+        }
+
+        .related-event-card {
+            border: none;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px rgba(0,0,0,.06);
+            height: 100%;
+        }
+
+        .related-event-card .card-body {
+            padding: 20px;
+        }
+
+        .related-event-card a {
+            color: #b58a3b;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        @media (max-width: 576px) {
+            .event-detail-hero {
+                padding: 45px 0 65px;
+            }
+
+            .event-detail-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="event-detail-page">
+
+    <!-- Event Header -->
+    <section class="event-detail-hero">
+        <div class="container">
+            <a href="{% url 'events' %}"
+               class="text-white text-decoration-none">
+                &larr; Back to Events
+            </a>
+
+            <div class="mt-4">
+                <span class="event-category">
+                    {{ event.get_category_display }}
+                </span>
+
+                <h1>{{ event.title }}</h1>
+
+                <p class="text-light mt-3 mb-0">
+                    Join us at Assembly of Christ Jesus
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Event Information -->
+    <section class="container">
+        <div class="event-detail-card">
+
+            {% if event.image_url %}
+                <img src="{{ event.image_url }}"
+                     alt="{{ event.title }}"
+                     class="event-banner">
+            {% endif %}
+
+            <h2 class="fw-bold mb-3">About This Event</h2>
+
+            <p class="event-description">
+                {{ event.description }}
+            </p>
+
+            <hr class="my-4">
+
+            <h4 class="fw-bold mb-4">Event Information</h4>
+
+            <div class="row g-3">
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="event-info">
+                        <h6>Event Date</h6>
+                        <p>{{ event.event_date|date:"d M Y" }}</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="event-info">
+                        <h6>Start Time</h6>
+                        <p>{{ event.start_time|time:"h:i A" }}</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="event-info">
+                        <h6>End Time</h6>
+                        <p>
+                            {% if event.end_time %}
+                                {{ event.end_time|time:"h:i A" }}
+                            {% else %}
+                                Not specified
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="event-info">
+                        <h6>Location</h6>
+                        <p>{{ event.location }}</p>
+                    </div>
+                </div>
+
+            </div>
+
+            {% if event.registration_url %}
+                <div class="mt-4">
+                    <a href="{{ event.registration_url }}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="event-register-btn">
+                        Register for Event &rarr;
+                    </a>
+                </div>
+            {% endif %}
+
+        </div>
+    </section>
+
+    <!-- Related Events -->
+    {% if related_events %}
+    <section class="container mt-5">
+
+        <h3 class="fw-bold mb-4">More Upcoming Events</h3>
+
+        <div class="row g-4">
+
+            {% for related in related_events %}
+            <div class="col-md-4">
+
+                <div class="card related-event-card">
+                    <div class="card-body">
+
+                        <span class="event-category">
+                            {{ related.get_category_display }}
+                        </span>
+
+                        <h5 class="fw-bold mt-3">
+                            {{ related.title }}
+                        </h5>
+
+                        <p class="text-muted mb-2">
+                            {{ related.event_date|date:"d M Y" }}
+                        </p>
+
+                        <p class="text-muted">
+                            {{ related.location }}
+                        </p>
+
+                        <a href="{% url 'event_detail' related.id %}">
+                            View Details &rarr;
+                        </a>
+
+                    </div>
+                </div>
+
+            </div>
+            {% endfor %}
+
+        </div>
+    </section>
+    {% endif %}
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

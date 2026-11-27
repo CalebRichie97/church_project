@@ -1,0 +1,363 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Dashboard | Assembly of Christ Jesus</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'CSS/event_management_style.css' %}">
+</head>
+
+<body class="event-dashboard-body">
+
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="{% url 'home' %}">
+            ✝ Assembly of Christ Jesus
+        </a>
+        <div class="d-flex gap-2">
+            <a href="{% url 'events' %}" class="btn btn-outline-light btn-sm">
+                View Public Events
+            </a>
+        </div>
+    </div>
+</nav>
+
+
+<div class="container py-5 event-dashboard">
+
+    <!-- Dashboard Header -->
+    <div class="dashboard-header mb-4">
+        <div>
+            <p class="eyebrow">CHURCH ADMINISTRATION</p>
+            <h1 class="section-title mb-2">Event Dashboard</h1>
+            <p class="text-muted mb-0">
+                Manage church events, schedules and announcements.
+            </p>
+        </div>
+
+        <a href="{% url 'events' %}" class="btn btn-outline-dark">
+            ← Back to Events
+        </a>
+    </div>
+
+    <!-- Messages -->
+    {% for message in messages %}
+        <div class="alert alert-success alert-dismissible fade show">
+            {{ message }}
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+
+    <!-- Statistics -->
+    <div class="row g-4 mb-5">
+
+        <div class="col-md-4">
+            <div class="dashboard-stat-card">
+                <div class="stat-icon">📅</div>
+                <div>
+                    <p>Total Events</p>
+                    <h2>{{ total_events }}</h2>
+                    <small>All church events</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="dashboard-stat-card">
+                <div class="stat-icon">✓</div>
+                <div>
+                    <p>Published Events</p>
+                    <h2>{{ published_events }}</h2>
+                    <small>Visible to visitors</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="dashboard-stat-card">
+                <div class="stat-icon">⭐</div>
+                <div>
+                    <p>Featured Events</p>
+                    <h2>{{ featured_events }}</h2>
+                    <small>Highlighted events</small>
+                </div>
+            </div>
+        </div>
+        <!-- Total Registered Families -->
+        <div class="dashboard-stat-card">
+            <div class="stat-icon">👨‍👩‍👧‍👦</div>
+            <h3>{{ total_families }}</h3>
+            <p>Registered Families</p>
+        </div>
+
+        <!-- Total Attendees -->
+        <div class="dashboard-stat-card">
+            <div class="stat-icon">🙋</div>
+            <h3>{{ total_attendees }}</h3>
+            <p>Total Attendees</p>
+        </div>
+
+    </div>
+
+    <!-- Add Event Form 
+    <div class="dashboard-panel mb-5">
+
+        <div class="panel-heading">
+            <div>
+                <p class="eyebrow">EVENT CREATION</p>
+                <h3>Add New Event</h3>
+                <p class="text-muted mb-0">
+                    Fill in the details to publish a church event.
+                </p>
+            </div>
+            <span class="panel-icon">✝</span>
+        </div>
+
+        <form method="POST" class="event-management-form">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label class="form-label">Event Title *</label>
+                    {{ form.title }}
+                    {{ form.title.errors }}
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Category *</label>
+                    {{ form.category }}
+                    {{ form.category.errors }}
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Description *</label>
+                    {{ form.description }}
+                    {{ form.description.errors }}
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Event Date *</label>
+                    {{ form.event_date }}
+                    {{ form.event_date.errors }}
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Start Time *</label>
+                    {{ form.start_time }}
+                    {{ form.start_time.errors }}
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">End Time</label>
+                    {{ form.end_time }}
+                    {{ form.end_time.errors }}
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Location *</label>
+                    {{ form.location }}
+                    {{ form.location.errors }}
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Event Image URL</label>
+                    {{ form.image_url }}
+                    {{ form.image_url.errors }}
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Registration URL</label>
+                    {{ form.registration_url }}
+                    {{ form.registration_url.errors }}
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-check form-switch dashboard-switch">
+                        {{ form.is_featured }}
+                        <label class="form-check-label"
+                               for="{{ form.is_featured.id_for_label }}">
+                            Featured Event
+                        </label>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-check form-switch dashboard-switch">
+                        {{ form.is_published }}
+                        <label class="form-check-label"
+                               for="{{ form.is_published.id_for_label }}">
+                            Publish Event
+                        </label>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="form-actions mt-4">
+                <button type="submit" class="button button-gold">
+                    + Save Event
+                </button>
+            </div>
+
+        </form>
+    </div>-->
+
+    <!-- Existing Events -->
+    <div class="dashboard-panel">
+
+        <div class="panel-heading">
+            <div>
+                <p class="eyebrow">EVENT RECORDS</p>
+                <h3>Existing Events</h3>
+                <p class="text-muted mb-0">
+                    View and manage all church events.
+                </p>
+            </div>
+
+            <span class="event-count">{{ total_events }} Events</span>
+        </div>
+
+        
+        <div class="table-responsive">
+            <table class="table dashboard-table align-middle">
+            
+                <thead>
+                    <tr>
+                        <th>Event Details</th>
+                        <th>Category</th>
+                        <th>Date & Time</th>
+                        <th>Families Registered</th>
+                        <th>Total Attendees</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+            
+                <tbody>
+                    {% for event in events %}
+                
+                    <tr>
+                        <!-- Event Details -->
+                        <td>
+                            <strong>{{ event.title }}</strong>
+                            <small class="d-block text-muted">
+                                {{ event.location }}
+                            </small>
+                        </td>
+                    
+                        <!-- Category -->
+                        <td>
+                            {{ event.get_category_display }}
+                        </td>
+                    
+                        <!-- Date and Time -->
+                        <td>
+                            {{ event.event_date|date:"d M Y" }}
+                            <small class="d-block text-muted">
+                                {{ event.start_time|time:"h:i A" }}
+                            </small>
+                        </td>
+                    
+                        <!-- Registered Families -->
+                        <td>
+                            <span class="badge bg-primary">
+                                {{ event.total_families }}
+                            </span>
+                        </td>
+                    
+                        <!-- Total Attendees -->
+                        <td>
+                            <span class="badge bg-success">
+                                {{ event.total_attendees|default:0 }}
+                            </span>
+                        </td>
+                    
+                        <!-- Event Status -->
+                        <td>
+                            {% if event.is_published %}
+                                <span class="status-badge published">
+                                    Published
+                                </span>
+                            {% else %}
+                                <span class="status-badge draft">
+                                    Draft
+                                </span>
+                            {% endif %}
+                            
+                            {% if event.is_featured %}
+                                <span class="status-badge featured">
+                                    Featured
+                                </span>
+                            {% endif %}
+                        </td>
+                    
+                        <!-- Actions -->
+                        <td>
+                            <div class="d-flex gap-2">
+                            
+                                <a href="{% url 'edit_event' event.id %}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    Edit
+                                </a>
+                            
+                                <form method="POST"
+                                      action="{% url 'delete_event' event.id %}"
+                                      onsubmit="return confirm('Delete this event?');">
+                            
+                                    {% csrf_token %}
+                            
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-danger">
+                                        Delete
+                                    </button>
+                                
+                                </form>
+                            
+                            </div>
+                        </td>
+                    
+                    </tr>
+                
+                    {% empty %}
+                
+                    <tr>
+                        <td colspan="7" class="text-center py-5">
+                            <h5>No Events Yet</h5>
+                            <p class="text-muted">
+                                Add your first church event using the form above.
+                            </p>
+                        </td>
+                    </tr>
+                
+                    {% endfor %}
+                </tbody>
+            
+            </table>
+        </div>
+
+
+    </div>
+
+</div>
+
+
+<footer class="text-center py-4">
+    <p class="mb-1">✝ Assembly of Christ Jesus</p>
+    <small>Growing in Faith · Walking in Love · Living for Christ</small>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
