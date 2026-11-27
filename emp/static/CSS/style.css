@@ -1087,7 +1087,7 @@ body.dark-mode .members-section {
 .member-directory-heading {
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: left;
     gap: 20px;
 }
 
